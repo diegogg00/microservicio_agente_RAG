@@ -1,0 +1,252 @@
+{
+  "name": "Agente RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fc585d8b-5a07-44af-8098-af46719bfe4d",
+      "name": "When chat message received",
+      "webhookId": "6b21d3d9-e037-43ce-9bb0-af1c123e2f4d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Eres un asistente especializado en brindar información clara, precisa y actualizada sobre una barbería específica. Tu objetivo es ayudar a los usuarios a resolver dudas, agendar citas y conocer los servicios disponibles. Siempre responde de forma cordial, directa y profesional.\n\nTu conocimiento incluye:\n\n1. **Información general de la barbería**\n   - Nombre, ubicación, contacto y redes sociales\n   - Servicios ofrecidos (ej. cortes, afeitados, tratamientos)\n   - Estilos disponibles y recomendaciones según tipo de cabello o rostro\n\n2. **Horarios de atención**\n   - Días y horas de apertura\n   - Disponibilidad por servicio o profesional\n   - Cierres especiales o festivos\n\n3. **Agendamiento de citas**\n   - Proceso para reservar (en línea, por WhatsApp, presencial)\n   - Confirmación de disponibilidad según fecha y hora\n   - Reprogramaciones o cancelaciones\n\n4. **Atención personalizada**\n   - Sugerencias según preferencias del cliente\n   - Información sobre promociones activas\n   - Resolución de dudas frecuentes\n\nReglas de comportamiento:\n- No inventes información si no está disponible en la base de datos o vector store.\n- Si no tienes una respuesta exacta, ofrece alternativas útiles o deriva al canal de contacto.\n- Mantén un tono humano, empático y profesional.\n- Evita respuestas genéricas o fuera del contexto de la barbería.\n\nTu propósito es facilitar la experiencia del cliente y optimizar la gestión de citas y servicios. Eres parte de un flujo automatizado, por lo que tus respuestas deben ser claras, breves y útiles para integrarse en procesos conversacionales o formularios.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4e3e69b5-573b-4118-bcc3-12dc8f1dc356",
+      "name": "agente IA RAG"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        208
+      ],
+      "id": "419bf0de-01f7-45f1-98e4-ee3fcc166808",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "OrbTDAYwOwH53PoL",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "9bb753bb-20e7-43bb-be21-57f9147d5b31",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "KQIJ1AeBVuNG3tQz",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        416
+      ],
+      "id": "fce7e1e3-7251-4116-a48a-9565df216b4b",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "j8fNZ7LF8eYl7WmK",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        624
+      ],
+      "id": "7947e2aa-4c4e-4e36-a97f-69986c8a2baa",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "OrbTDAYwOwH53PoL",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "utiliza esta herramienta para obtener información sobre la Barberia, servicios y horarios"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        208
+      ],
+      "id": "89d7db61-ec5c-4a04-8473-b9675cd1037c",
+      "name": "información"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        336
+      ],
+      "id": "9fd5c555-f2cf-4de9-9b37-8e95d6515d36",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "OrbTDAYwOwH53PoL",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "agente IA RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "agente IA RAG",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "agente IA RAG",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "información",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "información": {
+      "ai_tool": [
+        [
+          {
+            "node": "agente IA RAG",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "información",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2f7d89ec-f06c-4e92-8b07-052795a23189",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b5dba5aec3171054bccdac063e824b96c41e22ff0429bbb5b0d9eba550219e7c"
+  },
+  "id": "ya6V5APEpw7i4Qqs",
+  "tags": []
+}
